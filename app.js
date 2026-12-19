@@ -232,7 +232,7 @@ onValue(gameRef, snap => {
       const was = live.ranks[p.name];
       if (was !== undefined && was !== i) bump(el, was > i ? 'rank-up' : 'rank-down');
       if (live.scores[p.name] !== undefined && live.scores[p.name] !== p.totalScore) {
-        bump(i === 0 ? $('#leadScore') : el.querySelector('.score'), 'pop');
+        bump(i === 0 ? $('#leadScore') : el.querySelector('.score'), 'score-pop');
       }
     }
   });
