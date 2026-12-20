@@ -104,12 +104,26 @@ a { color: inherit; text-decoration: none; }
   border: 1px solid var(--line); box-shadow: var(--shadow-2);
 }
 .tabbar a {
+  position: relative; z-index: 1; -webkit-tap-highlight-color: transparent;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   min-height: 52px; border-radius: 20px;
   font-size: .6875rem; font-weight: 600; color: var(--muted);
-  transition: background .25s var(--ease), color .25s;
+  transition: color .25s, transform .2s var(--ease);
 }
-.tabbar a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+.tabbar a:active { transform: scale(.92); }
+.tabbar a[aria-current="page"] { color: var(--accent-ink); }
+.tabbar a .ic { transition: transform .45s cubic-bezier(.34,1.6,.5,1); }
+.tabbar a[aria-current="page"] .ic { transform: translateY(-1px) scale(1.12); }
+/* Sliding pill: one element glides between tabs with a springy overshoot */
+.tab-pill {
+  position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 6px;
+  width: 25%; border-radius: 20px; background: var(--accent);
+  box-shadow: 0 6px 18px -6px var(--accent);
+}
+.tabbar.ready .tab-pill { transition: transform .55s cubic-bezier(.34,1.45,.5,1); }
+/* Theme colour surge */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.surge-ring { position: fixed; z-index: 100; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, transparent 92%, color-mix(in oklch, var(--accent) 70%, transparent) 97%, transparent); }
 
 /* Typography helpers */
 .eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
