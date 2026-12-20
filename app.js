@@ -58,11 +58,29 @@ function applyThemeIcon() {
   $('#themeIcon').setAttribute('href', dark ? '#i-sun' : '#i-moon');
   $('meta[name=theme-color]').content = dark ? '#171210' : '#f7efe4';
 }
-$('#themeBtn').addEventListener('click', () => {
-  const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+function setTheme(n) {
   document.documentElement.dataset.theme = n;
   try { localStorage.setItem('theme', n); } catch (e) {}
   applyThemeIcon();
+}
+/* Colour surge: new theme ripples out from the button (View Transitions), with a glow ring ahead of it. */
+$('#themeBtn').addEventListener('click', () => {
+  const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (calm || !document.startViewTransition) return setTheme(n);
+  const b = $('#themeBtn').getBoundingClientRect();
+  const x = b.left + b.width / 2, y = b.top + b.height / 2;
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const ring = document.createElement('div');
+  ring.className = 'surge-ring';
+  ring.style.cssText = `left:${x}px;top:${y}px;width:${r * 2}px;height:${r * 2}px`;
+  document.body.append(ring);
+  const ease = 'cubic-bezier(.22,1,.36,1)';
+  ring.animate([{ transform: 'translate(-50%,-50%) scale(0)', opacity: .9 }, { transform: 'translate(-50%,-50%) scale(1.04)', opacity: 0 }], { duration: 800, easing: ease }).onfinish = () => ring.remove();
+  const vt = document.startViewTransition(() => setTheme(n));
+  vt.ready.then(() => document.documentElement.animate(
+    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+    { duration: 700, easing: ease, pseudoElement: '::view-transition-new(root)' }));
 });
 applyThemeIcon();
 
@@ -71,6 +89,16 @@ let pendingProfile = null;
 const store = { players: [], games: [], admin: false };
 const DELETE_ADMIN = '07navneet@gmail.com';  /* only this account sees delete controls */
 const TABS = ['live', 'history', 'players', 'host'];
+function movePill() {
+  const bar = $('.tabbar'), pill = $('.tab-pill'), a = $('.tabbar a[aria-current]');
+  if (!a || pill.dataset.x === String(a.offsetLeft)) return;
+  if (bar.classList.contains('ready')) pill.animate({ scale: ['1 1', '1.12 .9', '1 1'], offset: [0, .4, 1] }, { duration: 550, easing: 'ease-out' });  /* squish mid-flight */
+  pill.dataset.x = a.offsetLeft;
+  pill.style.width = a.offsetWidth + 'px';
+  pill.style.transform = `translateX(${a.offsetLeft - 6}px)`;
+  setTimeout(() => bar.classList.add('ready'), 60);  /* no slide on first paint */
+}
+addEventListener('resize', () => { const p = $('.tab-pill'); p.dataset.x = ''; $('.tabbar').classList.remove('ready'); movePill(); });
 function route() {
   const [h, arg] = location.hash.slice(1).split('/');
   const t = TABS.includes(h) ? h : 'live';
@@ -81,6 +109,7 @@ function route() {
   $$('.tabbar a').forEach(a => {
     if (a.dataset.tab === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
+  movePill();
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
