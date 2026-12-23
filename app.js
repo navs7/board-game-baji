@@ -725,10 +725,53 @@ function openPendingProfile() {
 function closeProfile() {
   if ($('#profile').hidden) return;
   $('#profile').hidden = true;
+  $('#profile').style.translate = scrim.style.opacity = '';
   scrim.hidden = true;
   scrimAction = null;
 }
 $('#profileClose').addEventListener('click', () => { location.hash = '#players'; });
+
+/* Swipe down to dismiss: the sheet follows the finger, but only from the top of its scroll (or the grip). */
+{
+  const sheet = $('#profile');
+  let x0, y0, t0, dy = 0, drag = false;  /* drag: null = undecided, false = leave it to scrolling */
+  sheet.addEventListener('touchstart', e => {
+    if (drag === true) return;  /* a second finger mustn't reset a live drag */
+    const t = e.touches[0];
+    drag = e.touches.length === 1 && (sheet.scrollTop <= 0 || e.target.closest('.sheet-grip')) ? null : false;
+    x0 = t.clientX; y0 = t.clientY; t0 = e.timeStamp; dy = 0;
+  }, { passive: true });
+  sheet.addEventListener('touchmove', e => {
+    if (drag === false) return;
+    const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+    if (drag === null) {
+      if (!mx && !my) return;
+      drag = my > Math.abs(mx) && e.cancelable;
+      if (!drag) return;
+    }
+    e.preventDefault();
+    dy = Math.max(0, my);
+    sheet.style.translate = `0 ${dy}px`;
+    scrim.style.opacity = 1 - dy / sheet.offsetHeight;
+  }, { passive: false });
+  const release = e => {
+    if (drag !== true || e.touches.length) return;
+    drag = false;
+    const flick = dy > 30 && dy / (e.timeStamp - t0) > .5;
+    const close = e.type === 'touchend' && (flick || dy > Math.min(120, sheet.offsetHeight / 4));
+    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220;
+    const slide = sheet.animate({ translate: [`0 ${dy}px`, close ? '0 100%' : '0 0'] },
+      { duration, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+    sheet.style.translate = '';
+    if (!close) scrim.style.opacity = '';
+    slide.onfinish = () => {
+      if (close && !sheet.hidden) { closeProfile(); location.hash = '#players'; }
+      slide.cancel();
+    };
+  };
+  sheet.addEventListener('touchend', release);
+  sheet.addEventListener('touchcancel', release);
+}
 $('#profileBody').addEventListener('click', async e => {
   const b = e.target.closest('#delPlayer'); if (!b) return;
   const p = store.players.find(x => x.key === b.dataset.key);
