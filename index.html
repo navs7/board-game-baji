@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#171210">
   <title>BoardGameBaji</title>
+  <meta name="description" content="Live scoreboard for board game nights.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23dc7a5e'/%3E%3Cstop offset='1' stop-color='%23a8472f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ccircle cx='9.5' cy='9.5' r='2.2' fill='%23f6e7d6' opacity='.9'/%3E%3Ccircle cx='22.5' cy='9.5' r='2.2' fill='%23f6e7d6' opacity='.9'/%3E%3Ccircle cx='9.5' cy='22.5' r='2.2' fill='%23f6e7d6' opacity='.9'/%3E%3Ccircle cx='22.5' cy='22.5' r='2.2' fill='%23f6e7d6' opacity='.9'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23f2c46d'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,8 +106,8 @@
       <div id="board" hidden>
         <div class="game-head">
           <div>
-            <p class="eyebrow" id="gameMode"></p>
             <h1 class="game-title" id="gameTitle"></h1>
+            <p class="eyebrow" id="gameMode"></p>
           </div>
           <button class="chip-btn" id="shareBtn"><svg class="ic"><use href="#i-share"/></svg>Share</button>
         </div>
@@ -137,7 +138,7 @@
         <label><input type="radio" name="sort" value="wins" checked><b>Wins</b></label>
         <label><input type="radio" name="sort" value="winrate"><b>Win %</b></label>
         <label><input type="radio" name="sort" value="games"><b>Games</b></label>
-        <label><input type="radio" name="sort" value="name"><b>A–Z</b></label>
+        <label><input type="radio" name="sort" value="name"><b>Name</b></label>
       </div>
       <input type="search" class="search" id="playerSearch" placeholder="Search players" autocomplete="off">
       <div class="stack-sm" id="playersList"></div>
@@ -197,8 +198,8 @@
         <div id="activeGame" hidden>
           <div class="game-head">
             <div>
-              <p class="eyebrow" id="hostMode"></p>
               <h1 class="game-title" id="hostGameTitle"></h1>
+              <p class="eyebrow" id="hostMode"></p>
             </div>
           </div>
           <div class="stack-sm" id="playersContainer"></div>
@@ -235,7 +236,7 @@
   <button class="btn block" id="profileClose">Close</button>
 </div>
 <div class="dialog" id="confirm" role="alertdialog" aria-labelledby="confirmTitle" hidden>
-  <h3 id="confirmTitle"></h3>
+  <h2 id="confirmTitle"></h2>
   <p class="muted" id="confirmMsg"></p>
   <div class="dialog-actions">
     <button class="btn" id="confirmNo">Cancel</button>
