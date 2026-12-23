@@ -95,7 +95,7 @@ function movePill() {
   if (bar.classList.contains('ready')) pill.animate({ scale: ['1 1', '1.12 .9', '1 1'], offset: [0, .4, 1] }, { duration: 550, easing: 'ease-out' });  /* squish mid-flight */
   pill.dataset.x = a.offsetLeft;
   pill.style.width = a.offsetWidth + 'px';
-  pill.style.transform = `translateX(${a.offsetLeft - 6}px)`;
+  pill.style.transform = `translateX(${a.offsetLeft - 8}px)`;
   setTimeout(() => bar.classList.add('ready'), 60);  /* no slide on first paint */
 }
 addEventListener('resize', () => { const p = $('.tab-pill'); p.dataset.x = ''; $('.tabbar').classList.remove('ready'); movePill(); });
